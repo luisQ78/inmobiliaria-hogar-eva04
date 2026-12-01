@@ -1,0 +1,5 @@
+Django>=4.2,<5.0
+PyMySQL>=1.1
+djangorestframework>=3.14
+PyJWT>=2.8
+drf-spectacular>=0.27

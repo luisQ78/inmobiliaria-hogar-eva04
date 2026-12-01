@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Mis sesiones{% endblock %}
+{% block contenido %}
+<h2 class="mb-1"><i class="bi bi-shield-lock"></i> Mis sesiones</h2>
+<p class="text-muted">Cada inicio de sesión queda registrado en la tabla <code>sesion</code>. Puedes cerrar o revocar cualquiera.</p>
+
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr><th>#</th><th>Origen</th><th>IP</th><th>Navegador</th><th>Inicio</th><th>Expira</th><th>Estado</th><th class="text-end">Acción</th></tr>
+    </thead>
+    <tbody>
+      {% for s in sesiones %}
+      <tr {% if s.pk == actual %}class="table-primary"{% endif %}>
+        <td>{{ s.pk }}{% if s.pk == actual %} <span class="badge bg-primary">actual</span>{% endif %}</td>
+        <td>{{ s.get_origen_display }}</td>
+        <td>{{ s.ip|default:"-" }}</td>
+        <td class="small text-truncate" style="max-width:220px">{{ s.user_agent|default:"-" }}</td>
+        <td>{{ s.creada_en|date:"d/m/Y H:i" }}</td>
+        <td>{{ s.expira_en|date:"d/m/Y H:i" }}</td>
+        <td>
+          {% if s.estado == "Activa" %}<span class="badge bg-success">Activa</span>
+          {% elif s.estado == "Cerrada" %}<span class="badge bg-secondary">Cerrada</span>
+          {% else %}<span class="badge bg-warning text-dark">Expirada</span>{% endif %}
+        </td>
+        <td class="text-end">
+          {% if s.estado == "Activa" %}
+          <form method="post" action="{% url 'cerrar_sesion' s.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Cerrar</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="text-center text-muted py-4">Sin sesiones registradas.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
